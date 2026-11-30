@@ -171,7 +171,7 @@ function taskCard(t, i, mode, tip) {
   const c = document.createElement("div"); c.className = "card task";
   const solPic = t.line ? numberLine(t.line[0], t.line[1]) : (t.solPic || "");
   c.innerHTML = `<div class="q">${i}) ${t.q}</div>${t.pic ? `<div class="pic">${t.pic}</div>` : ""}<div class="inp"></div>
-    ${mode === "test" ? "" : "<div class='row'><button class='chk'>Prüfen</button>" + (tip ? "<button class='ghost help' type='button'>💡 Hilfe</button>" : "") + "</div>" + (tip ? "<div class='tip' hidden><strong>So kannst du vorgehen:</strong><br>" + tip + "</div>" : "")}
+    ${mode === "test" ? "" : "<div class='row'><button class='chk'>Prüfen</button>" + (tip ? "<button class='ghost help' type='button'>💡 Hilfe</button>" : "") + "</div>" + (tip ? "<div class='tip' hidden><strong>So gehst du bei solchen Aufgaben vor</strong> <span class=\"tag\">(die Zahlen im Tipp sind nur ein Beispiel, nicht deine Aufgabe)</span>:<br>" + tip + "</div>" : "")}
     <div class="fb"></div><div class="expl"><button class="ghost reveal">Lösungsweg zeigen</button><div class="sol" hidden>Lösung: <strong>${answerText(t)}</strong><br>${t.expl || ""}${solPic}</div></div>`;
   c._in = buildInput(t, i, c);
   c.querySelector(".reveal").onclick = e => { c.querySelector(".sol").hidden = false; e.target.hidden = true; };
