@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Übungen zu AK 5</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<main>
+<a class="back" href="../../index.html">← Alle Übungen</a>
+<h1>Übungen zu AK 5</h1>
+<p class="sub">Plus und Minus: Ich kann ganze Zahlen (ℤ) und rationale Zahlen (ℚ) addieren und subtrahieren.</p>
+
+<div class="card merke">
+<strong>Merke</strong>
+<ol>
+<li>Eine Zahl subtrahieren heißt ihre Gegenzahl addieren: a − (−b) = a + b</li>
+<li>Eine negative Zahl addieren heißt ihren Betrag subtrahieren: a + (−b) = a − b</li>
+<li>Auf der Zahlengerade: positive Zahl addieren → nach rechts, negative Zahl addieren → nach links.</li>
+</ol>
+</div>
+
+<p>Arbeite die Stufen der Reihe nach durch. Jede Stufe hat 10 Aufgaben. Mit „Neue Aufgaben“ bekommst du immer wieder neue Zahlen. Zum Schluss machst du den Test.</p>
+<div id="levels"></div>
+<a class="card test-link" href="test.html"><strong>🏁 Abschlusstest</strong><br><span class="tag">10 gemischte Aufgaben. Ob du richtig liegst, siehst du erst nach dem Abgeben.</span> <span class="stars" id="tbest"></span></a>
+</main>
+<script src="ak5.js"></script>
+<script>
+const box = document.getElementById("levels");
+LEVELS.forEach((L, i) => {
+  const best = store("ak5-s" + (i + 1));
+  const a = document.createElement("a"); a.className = "card"; a.href = "ueben.html?stufe=" + (i + 1);
+  a.innerHTML = `<strong>${L.title}</strong><br><span class="tag">${L.info}</span>${best !== null ? ` <span class="stars">✓ beste Runde: ${best}/10 beim ersten Versuch</span>` : ""}`;
+  box.appendChild(a);
+});
+const tb = store("ak5-test"); if (tb !== null) document.getElementById("tbest").textContent = "Bestes Ergebnis: " + tb + "/10";
+</script>
+</body>
+</html>

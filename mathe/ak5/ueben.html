@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AK 5 üben</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<main>
+<a class="back" href="index.html">← Übungen zu AK 5</a>
+<h1 id="title"></h1>
+<p class="sub"><span id="info"></span> Tippe dein Ergebnis ein und drücke „Prüfen“. Mit <strong>±</strong> machst du die Zahl negativ. Komma oder Punkt geht beides.</p>
+<div id="tasks"></div>
+<div class="btnrow">
+  <button id="again" class="ghost">Neue Aufgaben</button>
+  <a id="next" class="btn" hidden href="#">Weiter zur nächsten Stufe →</a>
+</div>
+<div class="score" id="score"></div>
+</main>
+<script src="ak5.js"></script>
+<script>
+let s = parseInt(new URLSearchParams(location.search).get("stufe")) || 1;
+if (s < 1 || s > LEVELS.length) s = 1;
+const nx = document.getElementById("next");
+if (s < LEVELS.length) nx.href = "ueben.html?stufe=" + (s + 1); else { nx.href = "test.html"; nx.textContent = "Weiter zum Abschlusstest →"; }
+runLevel(LEVELS[s - 1], s);
+</script>
+</body>
+</html>

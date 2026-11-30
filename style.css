@@ -27,3 +27,12 @@ button.ghost{background:transparent;color:var(--accent);border:2px solid var(--a
 .task.done input{border-color:var(--ok)}
 .score{position:sticky;bottom:12px;margin-top:20px;background:var(--text);color:#fff;border-radius:12px;padding:10px 14px;text-align:center}
 .row .pm{flex:0 0 auto;font-size:1.3rem;padding:8px 14px}
+.nl{width:100%;height:auto;margin-top:8px;color:var(--text)}
+.stars{color:#d97706;font-weight:600}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+a.btn{display:inline-block;text-decoration:none;font-size:1rem;padding:10px 16px;border-radius:10px;background:var(--accent);color:#fff}
+a.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.result{background:var(--okbg);color:var(--text);border-color:#86efac;font-size:1.1rem}
+.result button{margin-top:10px}
+.card.test-link{border-color:#f3d48a;background:#fff8e6}
+.task.done .fb.ok{display:block}
