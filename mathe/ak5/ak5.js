@@ -171,14 +171,14 @@ function runTest() {
     const cards = set.map((t, k) => { const c = taskCard(t, k + 1, "test"); box.appendChild(c); return c; });
     btn.onclick = () => {
       const empty = cards.filter(c => c.querySelector("input").value.trim() === "").length;
-      if (empty && !btn.dataset.warned) { btn.dataset.warned = 1; btn.textContent = empty + " Aufgabe(n) leer. Trotzdem abgeben?"; return; }
+      if (empty && !btn.dataset.warned) { btn.dataset.warned = 1; btn.textContent = empty + " Aufgabe(n) leer. Trotzdem auswerten?"; return; }
       let ok = 0;
       cards.forEach((c, k) => {
         const inp = c.querySelector("input"), v = parse(inp.value), fbx = c.querySelector(".fb"); inp.readOnly = true; c.querySelector(".pm").disabled = true;
         if (v !== null && same(v, set[k].ans)) { ok++; fbx.className = "fb ok"; fbx.textContent = "Richtig"; c.classList.add("done"); }
         else { fbx.className = "fb bad"; fbx.textContent = "Falsch. Richtig ist " + f(set[k].ans) + "."; showSolution(c, false); }
       });
-      btn.hidden = true; delete btn.dataset.warned; btn.textContent = "Test abgeben";
+      btn.hidden = true; delete btn.dataset.warned; btn.textContent = "Test auswerten";
       const best = store("ak5-test") || 0; if (ok > best) store("ak5-test", ok);
       const msg = ok >= 9 ? "Hervorragend! Du beherrschst AK 5. 🏆" : ok >= 7 ? "Gut gemacht! Schau dir die Fehler noch einmal an. 👍" : ok >= 5 ? "Schon ordentlich. Übe die Stufen, bei denen du Fehler hattest, noch einmal." : "Übe die Stufen noch einmal und versuch den Test danach erneut. Du schaffst das! 💪";
       res.innerHTML = `<strong>${ok} von 10 Punkten</strong><br>${msg}<br><button id="retest">Neuer Test</button>`;
