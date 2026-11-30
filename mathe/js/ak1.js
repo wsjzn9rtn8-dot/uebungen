@@ -26,16 +26,16 @@ AK_DATA[1] = {
           "Negative Zahlen stehen für Werte unter null: Minusgrade, Schulden, Tiefe unter dem Meeresspiegel, Etagen unter dem Erdgeschoss.",
           "Positive Zahlen kann man mit „+“ schreiben oder ohne Zeichen: +5 = 5."],
   levels: [
-  { title: "Thermometer ablesen", info: "Lies die Temperatur auf dem Thermometer ab.",
+  { title: "Thermometer ablesen", tip: "1. Suche die 0 auf dem Thermometer.<br>2. Jeder kleine Strich ist 1 Grad, die langen Striche sind beschriftet (in 5er-Schritten).<br>3. Schau, wo die rote Säule aufhört. Liegt das unter der 0, ist die Temperatur negativ (mit −).", info: "Lies die Temperatur auf dem Thermometer ab.",
     gen() { const lo = pick([-20, -15, -10]), hi = lo + 30; let t; do { t = R(lo + 1, hi - 1); } while (t === 0 && Math.random() < .6);
       return { q: "Welche Temperatur zeigt das Thermometer an (in °C)?", pic: thermo(t, lo, hi), ans: t, key: "t" + t + lo,
         expl: "Suche die 0 und zähle von dort die kleinen Striche. Jeder kleine Strich ist 1 Grad. " + (t < 0 ? "Die Säule endet unter der 0, also ist die Temperatur negativ: " : "Die Säule endet bei ") + f(t) + " °C." }; } },
-  { title: "Alltag in Zahlen", info: "Schreibe die Situation als Zahl mit dem richtigen Vorzeichen.",
+  { title: "Alltag in Zahlen", tip: "Frag dich: Ist es über oder unter null, mehr oder weniger, oben oder unten?<br>Unter null, Schulden, Verlust, Tiefe, Keller → Zahl mit <strong>−</strong>.<br>Über null, Guthaben, Gewinn, Höhe, Obergeschoss → Zahl ohne Minus.", info: "Schreibe die Situation als Zahl mit dem richtigen Vorzeichen.",
     gen() { const s = pick(SIT)(R(2, 40)); return { q: s[0], ans: s[1], expl: s[2] + " Also: " + f(s[1]) + "." }; } },
-  { title: "Positiv oder negativ?", info: "Entscheide, ob der Begriff zu positiven oder negativen Zahlen passt.",
+  { title: "Positiv oder negativ?", tip: "Negativ passt zu: unter null, weniger werden, nach unten, etwas fehlt oder man schuldet es.<br>Positiv passt zu: über null, mehr werden, nach oben, etwas ist da.", info: "Entscheide, ob der Begriff zu positiven oder negativen Zahlen passt.",
     gen() { const [w, a] = pick(WORDS); return { q: "Passt „" + w + "“ zu positiven oder zu negativen Zahlen?", type: "choice", opts: ["positiv", "negativ"], ans: a,
       expl: "„" + w + "“ ist " + a + (a === "negativ" ? ": Es geht um etwas unter null, weniger oder nach unten." : ": Es geht um etwas über null, mehr oder nach oben.") }; } },
-  { title: "Temperaturen zuordnen", info: "Wähle die passende Temperatur oder die kältere Temperatur.",
+  { title: "Temperaturen zuordnen", tip: "Denke an echte Erfahrungen: Wo friert es (unter 0 °C)? Wo ist es angenehm warm (um 20 °C)? Was ist heiß?<br>Beim Vergleichen: Je weiter unten auf dem Thermometer, desto kälter. −10 °C ist kälter als −2 °C.", info: "Wähle die passende Temperatur oder die kältere Temperatur.",
     gen() {
       if (Math.random() < .5) { const [s, t] = pick(TEMPS); const opts = shuffle([t, ...shuffle(TEMPS.filter(x => x[1] !== t)).slice(0, 3).map(x => x[1])]).map(v => f(v) + " °C");
         return { q: "Welche Temperatur ist " + s + " ungefähr?", type: "choice", opts, ans: f(t) + " °C", expl: s.charAt(0).toUpperCase() + s.slice(1) + " sind es ungefähr " + f(t) + " °C." }; }

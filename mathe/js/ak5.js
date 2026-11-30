@@ -21,7 +21,7 @@ AK_DATA[5] = {
           "Eine negative Zahl addieren heißt ihren Betrag subtrahieren: a + (−b) = a − b",
           "Auf der Zahlengerade: positive Zahl addieren → nach rechts, negative Zahl addieren → nach links."],
   levels: [
-  { title: "Aufzug und Thermometer", info: "Ganze Zahlen anschaulich: Rechne mit Etagen und Temperaturen.",
+  { title: "Aufzug und Thermometer", tip: "Nach oben oder wärmer → plus rechnen. Nach unten oder kälter → minus rechnen.<br>Etagen unter dem Erdgeschoss und Minusgrade sind negative Zahlen.<br>Bei „Wie viele Etagen“ oder „Um wie viel wärmer“: Ziel minus Start.", info: "Ganze Zahlen anschaulich: Rechne mit Etagen und Temperaturen.",
     gen() {
       const t = R(0, 3);
       if (t === 0) { const a = R(-6, 17); let d; do { d = nz(-15, 15); } while (a + d < -6 || a + d > 17);
@@ -37,13 +37,13 @@ AK_DATA[5] = {
       return { q: "Nachts sind es " + f(a) + " °C, tagsüber " + f(b) + " °C. Um wie viel Grad ist es tagsüber wärmer?", ans: b - a,
         expl: f(b) + " − " + sb(a) + " = " + f(b - a) + ". Zähle die Schritte auf dem Thermometer von " + f(a) + " bis " + f(b) + ".", line: [a, b - a] };
     } },
-  { title: "Ganze Zahlen im Kopf", info: "Aufgaben wie −7 + 4 oder 3 − 9, ohne Klammern.",
+  { title: "Ganze Zahlen im Kopf", tip: "Stell dich auf die erste Zahl auf der Zahlengerade.<br>+ heißt nach rechts gehen, − heißt nach links gehen.<br>Beispiel: −3 + 5: von −3 aus 5 nach rechts → 2.", info: "Aufgaben wie −7 + 4 oder 3 − 9, ohne Klammern.",
     gen() { let t; do { const a = nz(-20, 20), b = R(1, 20), op = pick(["+", "−"]); t = binTask(a, op, b, false); } while (PAPER.has(t.key) || t.ans === 0 && Math.random() < .7); return t; } },
-  { title: "Ganze Zahlen mit Klammern", info: "Plus und Minus mit negativen Zahlen in Klammern, z. B. 4 − (−6).",
+  { title: "Ganze Zahlen mit Klammern", tip: "Erst die Klammer auflösen:<br>+ (−4) wird zu − 4.<br>− (−4) wird zu + 4 (minus minus wird plus).<br>+ (+4) und − (+4) bleiben + 4 und − 4.<br>Dann wie gewohnt auf der Zahlengerade rechnen.", info: "Plus und Minus mit negativen Zahlen in Klammern, z. B. 4 − (−6).",
     gen() { let t; do { const a = nz(-20, 20); let b = nz(-20, 20); if (Math.random() < .7) b = -Math.abs(b); t = binTask(a, pick(["+", "−"]), b, "always"); } while (PAPER.has(t.key)); return t; } },
-  { title: "Dezimalzahlen", info: "Rationale Zahlen mit einer Stelle nach dem Komma, z. B. −3,1 + 1,2.",
+  { title: "Dezimalzahlen", tip: "Erst die Klammer auflösen (− (−…) wird +, + (−…) wird −).<br>Dann mit den Kommazahlen rechnen wie mit Geld: −3,10 € + 1,20 €.<br>Wenn die Zahl mit Minus größer ist, wird das Ergebnis negativ.", info: "Rationale Zahlen mit einer Stelle nach dem Komma, z. B. −3,1 + 1,2.",
     gen() { let t, a, b; do { a = r1(nz(-99, 99) / 10); b = r1(nz(-99, 99) / 10); t = binTask(a, pick(["+", "−"]), b, b < 0 || Math.random() < .3 ? "always" : false); } while (PAPER.has(t.key) || Number.isInteger(a) && Number.isInteger(b)); return t; } },
-  { title: "Gemischt und Knobeln", info: "Drei Zahlen hintereinander und Aufgaben mit Lücke.",
+  { title: "Gemischt und Knobeln", tip: "Bei drei Zahlen: immer von links nach rechts, Schritt für Schritt.<br>Bei der Lücke: Probiere eine Zahl aus und rechne nach, ob es passt. Oder rechne rückwärts.", info: "Drei Zahlen hintereinander und Aufgaben mit Lücke.",
     gen() {
       if (Math.random() < .5) {
         let a, b, c, o1, o2, x, y, key;

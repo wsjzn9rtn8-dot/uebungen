@@ -8,7 +8,7 @@ AK_DATA[2] = {
           "Die Gegenzahl hat den gleichen Abstand zur 0, liegt aber auf der anderen Seite: Gegenzahl von −7 ist 7, Gegenzahl von 4 ist −4.",
           "Der Betrag ist der Abstand zur 0. Er ist nie negativ: |−7| = 7 und |7| = 7."],
   levels: [
-  { title: "Zahlengerade ablesen", info: "Welche Zahl gehört zum Pfeil?",
+  { title: "Zahlengerade ablesen", tip: "1. Schau dir zwei beschriftete Zahlen an.<br>2. Zähle, wie viele Abschnitte dazwischen liegen. So weißt du, wie viel ein Teilstrich wert ist.<br>3. Zähle von der nächsten beschrifteten Zahl bis zum Pfeil. Links von der 0 werden die Zahlen negativ.", info: "Welche Zahl gehört zum Pfeil?",
     gen() {
       const step = pick([1, 1, 2]), lo = R(-12, -2), hi = lo + 14;
       const lab = []; for (let k = lo; k <= hi; k++) if (k % 5 === 0) lab.push(k);
@@ -16,14 +16,14 @@ AK_DATA[2] = {
       return { q: "Welche Zahl gehört an die Stelle mit dem Fragezeichen?", pic: readLine({ lo, hi, unit: step, labels: lab, marks: [{ k, t: "?" }] }), ans: k * step, key: "r" + lo + step + k,
         expl: "Ein Teilstrich ist " + step + (step === 1 ? " Einheit" : " Einheiten") + ". Gehe von einer beschrifteten Zahl aus und zähle die Striche. Links von der 0 werden die Zahlen negativ. Lösung: " + f(k * step) + "." };
     } },
-  { title: "Gegenzahl", info: "Gib die Gegenzahl an.",
+  { title: "Gegenzahl", tip: "Die Gegenzahl ist gleich weit von der 0 entfernt, aber auf der anderen Seite.<br>Du musst nur das Vorzeichen umdrehen: aus 5 wird −5, aus −5 wird 5.", info: "Gib die Gegenzahl an.",
     gen() { let x; do { x = nz(-150, 150); } while (PAPER_G.has(x)); return { q: "Gib die Gegenzahl von " + f(x) + " an.", ans: -x, expl: "Die Gegenzahl liegt auf der anderen Seite der 0, gleich weit entfernt. Aus " + f(x) + " wird " + f(-x) + "." }; } },
-  { title: "Betrag", info: "Gib den Betrag an.",
+  { title: "Betrag", tip: "Der Betrag ist der Abstand zur 0. Ein Abstand ist nie negativ.<br>Lass einfach das Minuszeichen weg: |−8| = 8 und |8| = 8.", info: "Gib den Betrag an.",
     gen() {
       if (Math.random() < .25) { const b = R(2, 60); return { q: "Welche negative Zahl hat den Betrag " + b + "?", ans: -b, expl: "Die Zahlen mit Betrag " + b + " sind " + b + " und −" + b + ". Die negative davon ist −" + b + "." }; }
       let x; do { x = nz(-99, 99); } while (PAPER_B.has(x));
       return { q: "|" + f(x) + "| =", ans: Math.abs(x), expl: "Der Betrag ist der Abstand zur 0, ohne Vorzeichen: |" + f(x) + "| = " + Math.abs(x) + "." }; } },
-  { title: "Gemischt", info: "Hochhaus, Zahlengerade und Nachbarzahlen.",
+  { title: "Gemischt", tip: "Rechts auf der Zahlengerade = größer, links = kleiner.<br>Das Erdgeschoss ist 0, darunter zählt man −1, −2, …<br>Für die Mitte: Abstand der beiden Zahlen ausrechnen, halbieren und von der kleineren Zahl aus so weit gehen.", info: "Hochhaus, Zahlengerade und Nachbarzahlen.",
     gen() {
       const t = R(0, 3);
       if (t === 0) { const a = R(-15, 15), d = R(2, 9), right = Math.random() < .5, r = right ? a + d : a - d;

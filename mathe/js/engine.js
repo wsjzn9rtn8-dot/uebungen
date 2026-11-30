@@ -167,14 +167,16 @@ function buildInput(t, i, c) {
   }
 }
 
-function taskCard(t, i, mode) {
+function taskCard(t, i, mode, tip) {
   const c = document.createElement("div"); c.className = "card task";
   const solPic = t.line ? numberLine(t.line[0], t.line[1]) : (t.solPic || "");
   c.innerHTML = `<div class="q">${i}) ${t.q}</div>${t.pic ? `<div class="pic">${t.pic}</div>` : ""}<div class="inp"></div>
-    ${mode === "test" ? "" : "<div class='row'><button class='chk'>Prüfen</button></div>"}
+    ${mode === "test" ? "" : "<div class='row'><button class='chk'>Prüfen</button>" + (tip ? "<button class='ghost help' type='button'>💡 Hilfe</button>" : "") + "</div>" + (tip ? "<div class='tip' hidden><strong>So kannst du vorgehen:</strong><br>" + tip + "</div>" : "")}
     <div class="fb"></div><div class="expl"><button class="ghost reveal">Lösungsweg zeigen</button><div class="sol" hidden>Lösung: <strong>${answerText(t)}</strong><br>${t.expl || ""}${solPic}</div></div>`;
   c._in = buildInput(t, i, c);
   c.querySelector(".reveal").onclick = e => { c.querySelector(".sol").hidden = false; e.target.hidden = true; };
+  const hb = c.querySelector(".help");
+  if (hb) hb.onclick = () => { const tb = c.querySelector(".tip"); tb.hidden = !tb.hidden; hb.textContent = tb.hidden ? "💡 Hilfe" : "💡 Hilfe ausblenden"; if (!tb.hidden) showSolution(c, false); };
   return c;
 }
 function showSolution(c, open) { c.querySelector(".expl").classList.add("show"); if (open) { c.querySelector(".sol").hidden = false; c.querySelector(".reveal").hidden = true; } }
@@ -233,19 +235,19 @@ function runLevel(n, A) {
       }
     };
     set.forEach((t, k) => {
-      const c = taskCard(t, k + 1, "ueben"), I = c._in, fbx = c.querySelector(".fb"); let tries = 0;
+      const c = taskCard(t, k + 1, "ueben", L.tip), I = c._in, fbx = c.querySelector(".fb"); let tries = 0;
       const check = () => {
         if (solved.has(k)) return;
         const v = I.get();
         if (I.invalid(v)) { fbx.className = "fb bad"; fbx.textContent = I.invalidMsg || (t.type === "pair" ? "Bitte x und y als Zahl eingeben." : t.type === "choice" ? "Wähle eine Antwort." : "Bitte eine Zahl eingeben, z. B. -3 oder 2,5."); return; }
         tries++;
         if (I.ok(v)) { fbx.className = "fb ok"; fbx.textContent = tries === 1 ? "Richtig! 🎉" : "Richtig, gut nachgedacht! 👍"; c.classList.add("done"); solved.add(k); if (tries === 1) first++; showSolution(c, false); I.lock(); }
-        else { if (I.markWrong) I.markWrong(); fbx.className = "fb bad"; fbx.textContent = tries < 2 ? (t.hint || "Noch nicht. Schau noch einmal genau hin und versuch es nochmal.") : "Leider falsch. Versuch es weiter oder schau dir den Lösungsweg an."; if (tries >= 2) showSolution(c, false); }
+        else { if (I.markWrong) I.markWrong(); fbx.className = "fb bad"; fbx.textContent = tries < 2 ? (t.hint || "Noch nicht.") + " Tipp: Drück auf „💡 Hilfe“ oder schau dir den Lösungsweg an." : "Leider falsch. Schau dir die Hilfe oder den Lösungsweg an und versuch es dann nochmal."; showSolution(c, false); }
         upd();
       };
       if (t.type === "choice") c._auto = () => { if (I.clearWrong) I.clearWrong(); check(); };
       c.querySelector(".chk").onclick = check;
-      if (t.type === "choice") c.querySelector(".chk").parentElement.hidden = true;
+      if (t.type === "choice") c.querySelector(".chk").hidden = true;
       if (I.enter) I.enter.onkeydown = e => { if (e.key === "Enter") check(); };
       box.appendChild(c);
     });

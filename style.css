@@ -58,3 +58,5 @@ table.tt{border-collapse:collapse;font-size:1rem;width:100%;max-width:520px}
 table.tt th,table.tt td{border:1px solid var(--line);padding:6px 4px;text-align:center}
 table.tt th{background:#eef2ff}
 .q .big{display:inline-block;font-size:1.3rem;margin-top:6px}
+.tip{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fff8e6;border:1px solid #f3d48a;color:var(--text)}
+button.help{border-color:#d97706;color:#b45309}
