@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<a class="back" id="back" href="../index.html">← Zurück</a>
+<h1 id="title"></h1>
+<p class="sub"><span id="tn"></span> Aufgaben aus allen Stufen. Rechne in Ruhe. Wenn du fertig bist, drückst du auf „Test auswerten“. Das Ergebnis siehst nur du auf deinem Tablet.</p>
+<div id="tasks"></div>
+<div class="btnrow"><button id="finish">Test auswerten</button></div>
+<div class="card result" id="result" hidden></div>
+</main>
+<script src="js/engine.js"></script>
+<script>loadAk(runTest);</script>
+</body>
+</html>

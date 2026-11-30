@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Üben</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<a class="back" id="back" href="../index.html">← Zurück</a>
+<h1 id="title"></h1>
+<p class="sub"><span id="info"></span> Mit <strong>±</strong> machst du eine Zahl negativ. Komma oder Punkt geht beides.</p>
+<div id="tasks"></div>
+<div class="btnrow">
+  <button id="again" class="ghost">Neue Aufgaben</button>
+  <a id="next" class="btn" hidden href="#">Weiter zur nächsten Stufe →</a>
+</div>
+<div class="score" id="score"></div>
+</main>
+<script src="js/engine.js"></script>
+<script>loadAk(runLevel);</script>
+</body>
+</html>

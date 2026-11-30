@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Übungen</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Alle Übungen</a>
+<h1 id="title"></h1>
+<p class="sub" id="sub"></p>
+<div id="merke"></div>
+<p>Arbeite die <span id="count"></span> Stufen der Reihe nach durch. Mit „Neue Aufgaben“ bekommst du immer wieder neue Zahlen. Zum Schluss machst du den Test.</p>
+<div id="levels"></div>
+<a class="card test-link" id="testlink" href="#"><strong>🏁 Test</strong><br><span class="tag"><span id="tcount"></span> gemischte Aufgaben. Ob du richtig liegst, siehst du erst, wenn du auf „Test auswerten“ drückst.</span> <span class="stars" id="tbest"></span></a>
+</main>
+<script src="js/engine.js"></script>
+<script>loadAk(runOverview);</script>
+</body>
+</html>
