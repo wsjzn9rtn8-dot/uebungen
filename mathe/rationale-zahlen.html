@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rationale Zahlen</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Alle Übungen</a>
+<h1>Rationale Zahlen addieren und subtrahieren</h1>
+<p class="sub">Rechne erst im Heft mit Zwischenschritt. Tippe dann dein Ergebnis ein und drücke „Prüfen“. Mit <strong>±</strong> machst du die Zahl negativ. Komma oder Punkt geht beides.</p>
+
+<div class="card merke">
+<strong>Merke</strong>
+<ol>
+<li>Eine Zahl subtrahieren heißt ihre Gegenzahl addieren: a − (−b) = a + b und a − (+b) = a − b</li>
+<li>Eine negative Zahl addieren heißt ihren Betrag subtrahieren: a + (−b) = a − b</li>
+<li>Zahlenstrahl: „+“ heißt nach rechts schauen, „−“ heißt umdrehen. Positive Zahl: vorwärts gehen. Negative Zahl: rückwärts gehen.</li>
+</ol>
+</div>
+
+<div id="tasks"></div>
+<div class="score" id="score">0 von 14 richtig</div>
+</main>
+
+<script>
+const parts = [
+ {title:"Teil A: Ganze Zahlen", items:[
+  ["7 + (−1)", 6, "7 + (−1) = 7 − 1 = 6. Eine negative Zahl addieren heißt ihren Betrag abziehen. Bild: 7 € Guthaben, 1 € Schulden kommen dazu."],
+  ["11 − (−2)", 13, "11 − (−2) = 11 + 2 = 13. Minus eine negative Zahl wird zu plus. Bild: Dir werden 2 € Schulden erlassen."],
+  ["−4 + 9", 5, "Start bei −4, 9 Schritte nach rechts. Nach 4 Schritten bist du bei 0, dann noch 5 weiter."],
+  ["−3 − 5", -8, "Start bei −3, 5 Schritte nach links. Achtung: Hier steht nur ein Minus, es wird also nichts zu plus."],
+  ["−6 − (−8)", 2, "−6 − (−8) = −6 + 8 = 2. Von −6 aus 8 nach rechts, über die 0 hinaus bis 2."],
+  ["5 + (−12)", -7, "5 + (−12) = 5 − 12 = −7. Die 12 ist größer als die 5, das Ergebnis wird negativ."]
+ ]},
+ {title:"Teil B: Dezimalzahlen", items:[
+  ["−5,1 − (−2,1)", -3, "−5,1 − (−2,1) = −5,1 + 2,1 = −3. Von −5,1 aus 2,1 nach rechts. Bild: 2,10 € Schulden werden erlassen."],
+  ["−5,1 − (+2,1)", -7.2, "−5,1 − (+2,1) = −5,1 − 2,1 = −7,2. Von −5,1 aus 2,1 weiter nach links. Die Schulden werden größer."],
+  ["3,4 + (−5,6)", -2.2, "3,4 + (−5,6) = 3,4 − 5,6 = −2,2. Rechne 5,6 − 3,4 = 2,2, das Vorzeichen kommt von der größeren Zahl (−5,6)."],
+  ["−2,5 + (−1,5)", -4, "−2,5 + (−1,5) = −2,5 − 1,5 = −4. Zwei Schulden zusammen ergeben mehr Schulden."],
+  ["0,8 − (−1,7)", 2.5, "0,8 − (−1,7) = 0,8 + 1,7 = 2,5. Minus eine negative Zahl wird zu plus."],
+  ["−7,3 − (−7,3)", 0, "−7,3 − (−7,3) = −7,3 + 7,3 = 0. Eine Zahl plus ihre Gegenzahl ergibt immer 0."]
+ ]},
+ {title:"Teil C: Knobeln", items:[
+  ["4 − (−3) + (−10)", -3, "Schritt für Schritt von links: 4 + 3 = 7, dann 7 − 10 = −3."],
+  ["Fehler finden: Lisa rechnet −6 − 2 = 8, weil „minus und minus ergibt plus“. Was ist richtig? −6 − 2", -8, "−6 − 2 = −8. Hier wird keine negative Zahl abgezogen, es steht nur ein Rechenzeichen vor der 2. Von −6 aus geht es 2 nach links. Die Regel „minus minus wird plus“ gilt nur bei − (−…)."]
+ ]}
+];
+
+function parse(s){
+  s = s.trim().replace(/[−–—]/g,"-").replace(/\s+/g,"").replace(",",".");
+  if(!/^[+-]?\d+(\.\d+)?$/.test(s)) return null;
+  return parseFloat(s);
+}
+const fmt = n => String(n).replace("-","−").replace(".",",");
+const box = document.getElementById("tasks");
+let n = 0; const solved = new Set();
+function updateScore(){ document.getElementById("score").textContent = solved.size + " von " + n + " richtig" + (solved.size===n ? " – super!" : ""); }
+
+parts.forEach(p=>{
+  const h=document.createElement("h2"); h.textContent=p.title; box.appendChild(h);
+  p.items.forEach(([q,ans,expl])=>{
+    const i=++n, tries={c:0};
+    const c=document.createElement("div"); c.className="card task";
+    c.innerHTML=`<div class="q">${i}) ${q} =</div>
+      <div class="row"><button class="ghost pm" type="button" aria-label="Vorzeichen wechseln">±</button><input autocomplete="off" aria-label="Ergebnis Aufgabe ${i}" placeholder="Ergebnis">
+      <button>Prüfen</button></div>
+      <div class="fb"></div>
+      <div class="expl"><button class="ghost">Lösungsweg zeigen</button><p hidden>Lösung: <strong>${fmt(ans)}</strong><br>${expl}</p></div>`;
+    const inp=c.querySelector("input"), btn=c.querySelector(".row button:not(.pm)"), pm=c.querySelector(".pm"), fb=c.querySelector(".fb"),
+          ex=c.querySelector(".expl"), exBtn=ex.querySelector("button"), exP=ex.querySelector("p");
+    const check=()=>{
+      const v=parse(inp.value);
+      if(v===null){ fb.className="fb bad"; fb.textContent="Bitte eine Zahl eingeben, z. B. -3 oder 2,5."; return; }
+      if(Math.abs(v-ans)<1e-9){
+        fb.className="fb ok"; fb.textContent="Richtig! 🎉"; c.classList.add("done"); solved.add(i);
+        ex.classList.add("show"); exP.hidden=false; exBtn.hidden=true;
+      } else {
+        tries.c++; fb.className="fb bad";
+        fb.textContent = tries.c<2 ? "Noch nicht. Schau dir das Vorzeichen noch einmal an und versuch es nochmal." : "Leider falsch. Du kannst es weiter versuchen oder dir den Lösungsweg ansehen.";
+        if(tries.c>=2) ex.classList.add("show");
+        c.classList.remove("done"); solved.delete(i);
+      }
+      updateScore();
+    };
+    btn.onclick=check; inp.onkeydown=e=>{ if(e.key==="Enter") check(); };
+    pm.onclick=()=>{ const v=inp.value.trim(); inp.value = /^[-−]/.test(v) ? v.replace(/^[-−]/,"") : "-"+v; inp.focus(); };
+    exBtn.onclick=()=>{ exP.hidden=false; exBtn.hidden=true; };
+    box.appendChild(c);
+  });
+});
+updateScore();
+</script>
+</body>
+</html>
