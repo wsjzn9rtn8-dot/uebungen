@@ -201,7 +201,7 @@ function akParam() { const n = parseInt(new URLSearchParams(location.search).get
 function loadAk(cb) {
   const n = parseInt(new URLSearchParams(location.search).get("ak"));
   if (!(n >= 1 && n <= 7)) { location.href = "../index.html"; return; }
-  const s = document.createElement("script"); s.src = "js/ak" + n + ".js";
+  const s = document.createElement("script"); s.src = "js/ak" + n + ".js?v=202612011536";
   s.onload = () => cb(n, AK_DATA[n]);
   document.head.appendChild(s);
 }
