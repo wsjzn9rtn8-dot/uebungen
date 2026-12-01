@@ -27,8 +27,8 @@ const m = s => '<bdi dir="ltr">' + s + '</bdi>';
 // tr(): deutscher und persischer Text, je nach gewählter Sprache wird einer angezeigt
 const tr = (de, fa) => fa ? '<span class="de-only">' + de + '</span><span class="fa-only" dir="rtl">' + fa + '</span>' : de;
 const LANGBTN = '<button type="button" class="langbtn" aria-label="Sprache wechseln"><span class="de-only">فارسی</span><span class="fa-only">Deutsch</span></button>';
-function applyLang() { document.body.classList.toggle("fa", store("lang") === "fa"); }
-document.addEventListener("click", e => { const b = e.target.closest(".langbtn"); if (!b) return; store("lang", store("lang") === "fa" ? "de" : "fa"); applyLang(); });
+// Persisch wird nur dort angezeigt, wo man den Knopf antippt (Standard ist immer Deutsch).
+document.addEventListener("click", e => { const b = e.target.closest(".langbtn"); if (!b) return; const box = b.closest(".bi"); if (box) box.classList.toggle("fa"); });
 
 // ---------- Bilder (SVG) ----------
 // Zahlengerade mit Sprung: Start s, Sprung d
@@ -179,9 +179,9 @@ function buildInput(t, i, c) {
 function taskCard(t, i, mode, tip, tipFa) {
   const c = document.createElement("div"); c.className = "card task";
   const solPic = t.line ? numberLine(t.line[0], t.line[1]) : (t.solPic || "");
-  c.innerHTML = `<div class="q">${i}) ${t.q}</div>${t.qfa ? `<div class="fa-only qfa" dir="rtl">${t.qfa}</div>` : ""}${t.pic ? `<div class="pic">${t.pic}</div>` : ""}<div class="inp"></div>
-    ${mode === "test" ? "" : "<div class='row'><button class='chk'>Prüfen</button>" + (tip ? "<button class='ghost help' type='button'>💡 Hilfe</button>" : "") + "</div>" + (tip ? "<div class='tip' hidden>" + tr("<strong>So gehst du bei solchen Aufgaben vor</strong> <span class=\"tag\">(die Zahlen im Tipp sind nur ein Beispiel, nicht deine Aufgabe)</span>:<br>" + tip, tipFa ? "<strong>در این نوع تمرین‌ها این‌طور پیش برو</strong> <span class=\"tag\">(عددهای راهنما فقط مثال هستند، نه تمرین خودت)</span>:<br>" + tipFa : "") + (tipFa ? LANGBTN : "") + "</div>" : "")}
-    <div class="fb"></div><div class="expl"><button class="ghost reveal">Lösungsweg zeigen</button><div class="sol" hidden>${tr("Lösung: <strong>" + answerText(t) + "</strong><br>" + (t.expl || ""), t.fa ? "پاسخ: <strong>" + m(answerText(t)) + "</strong><br>" + t.fa : "")}${solPic}${t.fa ? LANGBTN : ""}</div></div>`;
+  c.innerHTML = `<div class="bi qbox"><div class="q">${i}) ${t.q}</div>${t.qfa ? `<div class="fa-only qfa" dir="rtl">${t.qfa}</div>` + LANGBTN.replace('class="langbtn"', 'class="langbtn small"') : ""}</div>${t.pic ? `<div class="pic">${t.pic}</div>` : ""}<div class="inp"></div>
+    ${mode === "test" ? "" : "<div class='row'><button class='chk'>Prüfen</button>" + (tip ? "<button class='ghost help' type='button'>💡 Hilfe</button>" : "") + "</div>" + (tip ? "<div class='tip bi' hidden>" + tr("<strong>So gehst du bei solchen Aufgaben vor</strong> <span class=\"tag\">(die Zahlen im Tipp sind nur ein Beispiel, nicht deine Aufgabe)</span>:<br>" + tip, tipFa ? "<strong>در این نوع تمرین‌ها این‌طور پیش برو</strong> <span class=\"tag\">(عددهای راهنما فقط مثال هستند، نه تمرین خودت)</span>:<br>" + tipFa : "") + (tipFa ? LANGBTN : "") + "</div>" : "")}
+    <div class="fb"></div><div class="expl"><button class="ghost reveal">Lösungsweg zeigen</button><div class="sol bi" hidden>${tr("Lösung: <strong>" + answerText(t) + "</strong><br>" + (t.expl || ""), t.fa ? "پاسخ: <strong>" + m(answerText(t)) + "</strong><br>" + t.fa : "")}${solPic}${t.fa ? LANGBTN : ""}</div></div>`;
   c._in = buildInput(t, i, c);
   c.querySelector(".reveal").onclick = e => { c.querySelector(".sol").hidden = false; e.target.hidden = true; };
   const hb = c.querySelector(".help");
@@ -201,13 +201,12 @@ function akParam() { const n = parseInt(new URLSearchParams(location.search).get
 function loadAk(cb) {
   const n = parseInt(new URLSearchParams(location.search).get("ak"));
   if (!(n >= 1 && n <= 7)) { location.href = "../index.html"; return; }
-  applyLang();
   const s = document.createElement("script"); s.src = "js/ak" + n + ".js";
-  s.onload = () => { cb(n, AK_DATA[n]); const mn = document.querySelector("main"); if (mn && AK_DATA[n].merkeFa) mn.insertAdjacentHTML("afterbegin", '<div class="langtop">' + LANGBTN + '</div>'); };
+  s.onload = () => cb(n, AK_DATA[n]);
   document.head.appendChild(s);
 }
 function merkeHtml(A) { if (!A.merke) return ""; const de = `<strong>Merke</strong><ol>${A.merke.map(x => `<li>${x}</li>`).join("")}</ol>`, fa = A.merkeFa ? `<strong>به خاطر بسپار</strong><ol>${A.merkeFa.map(x => `<li>${x}</li>`).join("")}</ol>` : "";
-  return `<div class="card merke">${tr(de, fa)}${fa ? LANGBTN : ""}</div>`; }
+  return `<div class="card merke bi">${tr(de, fa)}${fa ? LANGBTN : ""}</div>`; }
 
 function runOverview(n, A) {
   document.title = "Übungen zu AK " + n;
