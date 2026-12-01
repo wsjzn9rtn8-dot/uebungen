@@ -21,6 +21,15 @@ function parse(s) {
 function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+// ---------- Persisch (Farsi) ----------
+// m(): Mathe-Ausdruck in persischem Text links-nach-rechts halten
+const m = s => '<bdi dir="ltr">' + s + '</bdi>';
+// tr(): deutscher und persischer Text, je nach gewählter Sprache wird einer angezeigt
+const tr = (de, fa) => fa ? '<span class="de-only">' + de + '</span><span class="fa-only" dir="rtl">' + fa + '</span>' : de;
+const LANGBTN = '<button type="button" class="langbtn" aria-label="Sprache wechseln"><span class="de-only">فارسی</span><span class="fa-only">Deutsch</span></button>';
+function applyLang() { document.body.classList.toggle("fa", store("lang") === "fa"); }
+document.addEventListener("click", e => { const b = e.target.closest(".langbtn"); if (!b) return; store("lang", store("lang") === "fa" ? "de" : "fa"); applyLang(); });
+
 // ---------- Bilder (SVG) ----------
 // Zahlengerade mit Sprung: Start s, Sprung d
 function numberLine(s, d) {
@@ -148,7 +157,7 @@ function buildInput(t, i, c) {
     show();
     const want = t.desc ? t.ans.slice().sort((a, b) => b - a) : t.ans.slice().sort((a, b) => a - b);
     return { get: () => seq.slice(), filled: () => seq.length === t.ans.length, ok: v => v.length === want.length && v.every((x, k) => same(x, want[k])), invalid: v => v.length < want.length,
-      invalidMsg: "Tippe alle Zahlen an.", lock: () => box.querySelectorAll("button").forEach(b => b.disabled = true) };
+      invalidMsg: "Tippe alle Zahlen an.", invalidFa: "روی همه‌ی عددها بزن.", lock: () => box.querySelectorAll("button").forEach(b => b.disabled = true) };
   }
   if (type === "tap") {
     box.innerHTML = grid(t.points || [], { quadrants: false }) + `<div class="hint">Tippe auf die richtige Stelle im Koordinatensystem.</div><div class="seq">Gewählt: <span>–</span></div>`;
@@ -163,16 +172,16 @@ function buildInput(t, i, c) {
       span.textContent = "(" + f(x) + " | " + f(y) + ")";
     });
     return { get: () => sel, filled: () => sel !== null, ok: v => v !== null && v[0] === t.ans[0] && v[1] === t.ans[1], invalid: v => v === null,
-      invalidMsg: "Tippe zuerst auf einen Punkt.", lock: () => { locked = true; svg.style.cursor = "default"; } };
+      invalidMsg: "Tippe zuerst auf einen Punkt.", invalidFa: "اول روی یک نقطه بزن.", lock: () => { locked = true; svg.style.cursor = "default"; } };
   }
 }
 
-function taskCard(t, i, mode, tip) {
+function taskCard(t, i, mode, tip, tipFa) {
   const c = document.createElement("div"); c.className = "card task";
   const solPic = t.line ? numberLine(t.line[0], t.line[1]) : (t.solPic || "");
-  c.innerHTML = `<div class="q">${i}) ${t.q}</div>${t.pic ? `<div class="pic">${t.pic}</div>` : ""}<div class="inp"></div>
-    ${mode === "test" ? "" : "<div class='row'><button class='chk'>Prüfen</button>" + (tip ? "<button class='ghost help' type='button'>💡 Hilfe</button>" : "") + "</div>" + (tip ? "<div class='tip' hidden><strong>So gehst du bei solchen Aufgaben vor</strong> <span class=\"tag\">(die Zahlen im Tipp sind nur ein Beispiel, nicht deine Aufgabe)</span>:<br>" + tip + "</div>" : "")}
-    <div class="fb"></div><div class="expl"><button class="ghost reveal">Lösungsweg zeigen</button><div class="sol" hidden>Lösung: <strong>${answerText(t)}</strong><br>${t.expl || ""}${solPic}</div></div>`;
+  c.innerHTML = `<div class="q">${i}) ${t.q}</div>${t.qfa ? `<div class="fa-only qfa" dir="rtl">${t.qfa}</div>` : ""}${t.pic ? `<div class="pic">${t.pic}</div>` : ""}<div class="inp"></div>
+    ${mode === "test" ? "" : "<div class='row'><button class='chk'>Prüfen</button>" + (tip ? "<button class='ghost help' type='button'>💡 Hilfe</button>" : "") + "</div>" + (tip ? "<div class='tip' hidden>" + tr("<strong>So gehst du bei solchen Aufgaben vor</strong> <span class=\"tag\">(die Zahlen im Tipp sind nur ein Beispiel, nicht deine Aufgabe)</span>:<br>" + tip, tipFa ? "<strong>در این نوع تمرین‌ها این‌طور پیش برو</strong> <span class=\"tag\">(عددهای راهنما فقط مثال هستند، نه تمرین خودت)</span>:<br>" + tipFa : "") + (tipFa ? LANGBTN : "") + "</div>" : "")}
+    <div class="fb"></div><div class="expl"><button class="ghost reveal">Lösungsweg zeigen</button><div class="sol" hidden>${tr("Lösung: <strong>" + answerText(t) + "</strong><br>" + (t.expl || ""), t.fa ? "پاسخ: <strong>" + m(answerText(t)) + "</strong><br>" + t.fa : "")}${solPic}${t.fa ? LANGBTN : ""}</div></div>`;
   c._in = buildInput(t, i, c);
   c.querySelector(".reveal").onclick = e => { c.querySelector(".sol").hidden = false; e.target.hidden = true; };
   const hb = c.querySelector(".help");
@@ -192,9 +201,13 @@ function akParam() { const n = parseInt(new URLSearchParams(location.search).get
 function loadAk(cb) {
   const n = parseInt(new URLSearchParams(location.search).get("ak"));
   if (!(n >= 1 && n <= 7)) { location.href = "../index.html"; return; }
-  const s = document.createElement("script"); s.src = "js/ak" + n + ".js"; s.onload = () => cb(n, AK_DATA[n]); document.head.appendChild(s);
+  applyLang();
+  const s = document.createElement("script"); s.src = "js/ak" + n + ".js";
+  s.onload = () => { cb(n, AK_DATA[n]); const mn = document.querySelector("main"); if (mn && AK_DATA[n].merkeFa) mn.insertAdjacentHTML("afterbegin", '<div class="langtop">' + LANGBTN + '</div>'); };
+  document.head.appendChild(s);
 }
-function merkeHtml(A) { return A.merke ? `<div class="card merke"><strong>Merke</strong><ol>${A.merke.map(m => `<li>${m}</li>`).join("")}</ol></div>` : ""; }
+function merkeHtml(A) { if (!A.merke) return ""; const de = `<strong>Merke</strong><ol>${A.merke.map(x => `<li>${x}</li>`).join("")}</ol>`, fa = A.merkeFa ? `<strong>به خاطر بسپار</strong><ol>${A.merkeFa.map(x => `<li>${x}</li>`).join("")}</ol>` : "";
+  return `<div class="card merke">${tr(de, fa)}${fa ? LANGBTN : ""}</div>`; }
 
 function runOverview(n, A) {
   document.title = "Übungen zu AK " + n;
@@ -206,7 +219,7 @@ function runOverview(n, A) {
   A.levels.forEach((L, i) => {
     const best = store("ak" + n + "-s" + (i + 1));
     const a = document.createElement("a"); a.className = "card"; a.href = "ueben.html?ak=" + n + "&stufe=" + (i + 1);
-    a.innerHTML = `<strong>Stufe ${i + 1}: ${L.title}</strong><br><span class="tag">${L.info} · ${L.n || 10} Aufgaben</span>${best !== null ? ` <span class="stars">✓ beste Runde: ${best}/${L.n || 10} beim ersten Versuch</span>` : ""}`;
+    a.innerHTML = `<strong>${tr("Stufe " + (i + 1) + ": " + L.title, L.titleFa ? "مرحله‌ی " + (i + 1) + ": " + L.titleFa : "")}</strong><br><span class="tag">${L.info} · ${L.n || 8} Aufgaben</span>${best !== null ? ` <span class="stars">✓ beste Runde: ${best}/${L.n || 8} beim ersten Versuch</span>` : ""}`;
     box.appendChild(a);
   });
   const t = document.getElementById("testlink"); t.href = "test.html?ak=" + n;
@@ -216,10 +229,10 @@ function runOverview(n, A) {
 
 function runLevel(n, A) {
   let s = parseInt(new URLSearchParams(location.search).get("stufe")) || 1; if (s < 1 || s > A.levels.length) s = 1;
-  const L = A.levels[s - 1], N = L.n || 10;
+  const L = A.levels[s - 1], N = L.n || 8;
   document.title = "AK " + n + " · Stufe " + s;
   document.getElementById("back").href = "ak.html?ak=" + n; document.getElementById("back").textContent = "← Übungen zu AK " + n;
-  document.getElementById("title").textContent = "AK " + n + " · Stufe " + s + ": " + L.title;
+  document.getElementById("title").innerHTML = tr("AK " + n + " · Stufe " + s + ": " + L.title, L.titleFa ? "AK " + n + " · مرحله‌ی " + s + ": " + L.titleFa : "");
   document.getElementById("info").textContent = L.info;
   const nx = document.getElementById("next");
   if (s < A.levels.length) nx.href = "ueben.html?ak=" + n + "&stufe=" + (s + 1); else { nx.href = "test.html?ak=" + n; nx.textContent = "Weiter zum Test →"; }
@@ -235,14 +248,14 @@ function runLevel(n, A) {
       }
     };
     set.forEach((t, k) => {
-      const c = taskCard(t, k + 1, "ueben", L.tip), I = c._in, fbx = c.querySelector(".fb"); let tries = 0;
+      const c = taskCard(t, k + 1, "ueben", L.tip, L.tipFa), I = c._in, fbx = c.querySelector(".fb"); let tries = 0;
       const check = () => {
         if (solved.has(k)) return;
         const v = I.get();
-        if (I.invalid(v)) { fbx.className = "fb bad"; fbx.textContent = I.invalidMsg || (t.type === "pair" ? "Bitte x und y als Zahl eingeben." : t.type === "choice" ? "Wähle eine Antwort." : "Bitte eine Zahl eingeben, z. B. -3 oder 2,5."); return; }
+        if (I.invalid(v)) { fbx.className = "fb bad"; fbx.innerHTML = I.invalidMsg ? tr(I.invalidMsg, I.invalidFa) : t.type === "pair" ? tr("Bitte x und y als Zahl eingeben.", "لطفاً x و y را به صورت عدد وارد کن.") : t.type === "choice" ? tr("Wähle eine Antwort.", "یک پاسخ انتخاب کن.") : tr("Bitte eine Zahl eingeben, z. B. -3 oder 2,5.", "لطفاً یک عدد وارد کن، مثلاً " + m("-3") + " یا " + m("2,5") + "."); return; }
         tries++;
-        if (I.ok(v)) { fbx.className = "fb ok"; fbx.textContent = tries === 1 ? "Richtig! 🎉" : "Richtig, gut nachgedacht! 👍"; c.classList.add("done"); solved.add(k); if (tries === 1) first++; showSolution(c, false); I.lock(); }
-        else { if (I.markWrong) I.markWrong(); fbx.className = "fb bad"; fbx.textContent = tries < 2 ? (t.hint || "Noch nicht.") + " Tipp: Drück auf „💡 Hilfe“ oder schau dir den Lösungsweg an." : "Leider falsch. Schau dir die Hilfe oder den Lösungsweg an und versuch es dann nochmal."; showSolution(c, false); }
+        if (I.ok(v)) { fbx.className = "fb ok"; fbx.innerHTML = tries === 1 ? tr("Richtig! 🎉", "درست است! 🎉") : tr("Richtig, gut nachgedacht! 👍", "درست است، خوب فکر کردی! 👍"); c.classList.add("done"); solved.add(k); if (tries === 1) first++; showSolution(c, false); I.lock(); }
+        else { if (I.markWrong) I.markWrong(); fbx.className = "fb bad"; fbx.innerHTML = tries < 2 ? tr((t.hint || "Noch nicht.") + " Tipp: Drück auf „💡 Hilfe“ oder schau dir den Lösungsweg an.", "هنوز نه. راهنما: روی «💡 Hilfe» بزن یا راه‌حل («Lösungsweg zeigen») را ببین.") : tr("Leider falsch. Schau dir die Hilfe oder den Lösungsweg an und versuch es dann nochmal.", "متأسفانه غلط است. راهنما یا راه‌حل را ببین و دوباره امتحان کن."); showSolution(c, false); }
         upd();
       };
       if (t.type === "choice") c._auto = () => { if (I.clearWrong) I.clearWrong(); check(); };
@@ -274,8 +287,8 @@ function runTest(n, A) {
       let ok = 0;
       cards.forEach((c, k) => {
         const I = c._in, v = I.get(), fbx = c.querySelector(".fb"); I.lock();
-        if (!I.invalid(v) && I.ok(v)) { ok++; fbx.className = "fb ok"; fbx.textContent = "Richtig"; c.classList.add("done"); }
-        else { if (I.markWrong) I.markWrong(); fbx.className = "fb bad"; fbx.innerHTML = "Falsch. Richtig ist " + answerText(set[k]) + "."; showSolution(c, false); }
+        if (!I.invalid(v) && I.ok(v)) { ok++; fbx.className = "fb ok"; fbx.innerHTML = tr("Richtig", "درست"); c.classList.add("done"); }
+        else { if (I.markWrong) I.markWrong(); fbx.className = "fb bad"; fbx.innerHTML = tr("Falsch. Richtig ist " + answerText(set[k]) + ".", "غلط. پاسخ درست: " + m(answerText(set[k]))); showSolution(c, false); }
       });
       btn.hidden = true;
       const best = store("ak" + n + "-test"); if (best === null || ok > best) store("ak" + n + "-test", ok);

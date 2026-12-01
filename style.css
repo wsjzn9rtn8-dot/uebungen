@@ -60,3 +60,13 @@ table.tt th{background:#eef2ff}
 .q .big{display:inline-block;font-size:1.3rem;margin-top:6px}
 .tip{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fff8e6;border:1px solid #f3d48a;color:var(--text)}
 button.help{border-color:#d97706;color:#b45309}
+body:not(.fa) .fa-only{display:none}
+body.fa .de-only{display:none}
+.fa-only[dir=rtl],.qfa{font-family:Tahoma,"Noto Sans Arabic","Segoe UI",system-ui,sans-serif;text-align:right;line-height:1.8}
+.qfa{background:#eef2ff;border-radius:10px;padding:8px 12px;margin:-4px 0 10px;font-size:1.05rem}
+.langbtn{display:block;margin:10px 0 0 auto;font-size:.95rem;padding:6px 12px;border-radius:8px;background:#fff;color:var(--accent);border:2px solid var(--accent);font-family:Tahoma,system-ui,sans-serif}
+.langtop{display:flex;justify-content:flex-end;margin-top:8px}
+.langtop .langbtn{margin:0}
+.sol .langbtn,.tip .langbtn,.merke .langbtn{margin-top:10px}
+bdi{unicode-bidi:isolate}
+body.fa .fa-only[dir=rtl]{display:block}
