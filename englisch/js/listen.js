@@ -57,5 +57,26 @@ const LISTEN = {
       { en: "believe in", de: "glauben (an)", ipa: "/bɪˈliːv‿ɪn/", e: "🙏", s: "Do you ___ ghosts?", alt: ["believe"] },
       { en: "No way!", de: "Auf keinen Fall!", ipa: "/ˌnəʊ ˈweɪ/", e: "🙅", s: "Can I have your new phone? – ___" }
     ]
+  },
+  "b10-p214": {
+    titel: "B10 p214",
+    info: "Ein Unfall, der fast passiert wäre",
+    woerter: [
+      { en: "narrow", de: "eng, knapp", ipa: "/ˈnærəʊ/", e: "↔️", s: "The street is very ___. Two cars can't pass." },
+      { en: "escape", de: "Flucht, Entkommen", ipa: "/ɪˈskeɪp/", e: "🏃", s: "The thief's ___ was very fast." },
+      { en: "pull", de: "ziehen", ipa: "/pʊl/", e: "🪢", s: "Don't push the door. You have to ___ it." },
+      { en: "steal", de: "stehlen", ipa: "/stiːl/", e: "🦹", s: "Someone wanted to ___ my bike.", note: "(irr) unregelmäßig: stole, stolen" },
+      { en: "wallet", de: "Brieftasche", ipa: "/ˈwɒlɪt/", e: "👛", s: "My money is in my ___." },
+      { en: "knock", de: "stoßen", ipa: "/nɒk/", e: "💥", s: "Be careful, don't ___ the glass off the table." },
+      { en: "marching band", de: "Marschkapelle", ipa: "/ˈmɑːtʃɪŋ bænd/", e: "🥁", s: "A ___ played music in the street." },
+      { en: "drop", de: "fallen lassen", ipa: "/drɒp/", e: "⬇️", s: "Careful! Don't ___ the eggs!" },
+      { en: "front", de: "vorderste(r, s)", ipa: "/frʌnt/", e: "🚲", s: "I always sit in the ___ row in class." },
+      { en: "wheel", de: "Rad", ipa: "/wiːl/", e: "🛞", s: "One ___ of my bike is broken." },
+      { en: "run over", de: "überfahren", ipa: "/ˌrʌn‿ˈəʊvə/", e: "🚗", s: "The car almost ___ the cat.", gap: "ran over" },
+      { en: "shocked", de: "schockiert, entsetzt", ipa: "/ʃɒkt/", e: "😱", s: "We were ___ when we heard the news." },
+      { en: "question", de: "befragen, verhören", ipa: "/ˈkwestʃn/", e: "👮", s: "The police want to ___ the man." },
+      { en: "incident", de: "Vorfall, Ereignis", ipa: "/ˈɪnsɪdnt/", e: "📰", s: "The newspaper wrote about the ___ at the station." },
+      { en: "phone", de: "anrufen", ipa: "/fəʊn/", e: "📞", s: "I'll ___ you later." }
+    ]
   }
 };
