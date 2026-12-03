@@ -29,5 +29,33 @@ const LISTEN = {
       { en: "be interested in", de: "interessiert sein an", ipa: "/ˌbi‿ˈɪntrəstɪd‿ɪn/", e: "🤔", s: "You have to ___ a topic to learn a lot about it." },
       { en: "decision", de: "Entscheidung", ipa: "/dɪˈsɪʒn/", e: "⚖️", s: "It was a hard ___, but I bought the red jacket." }
     ]
+  },
+  "b9-p213": {
+    titel: "B9 p213",
+    info: "Wertsachen, Warnungen und Tierheim",
+    woerter: [
+      { en: "smile", de: "Lächeln", ipa: "/smaɪl/", e: "😊", s: "She has a really friendly ___." },
+      { en: "valuables", de: "Wertsachen", ipa: "/ˈvæljʊblz/", e: "💰", s: "Please keep your ___ in a safe place.", note: "(pl) nur Mehrzahl" },
+      { en: "beware of", de: "sich in Acht nehmen vor", ipa: "/bɪˈweər‿əv/", e: "⚠️", s: "In big cities you should ___ pickpockets." },
+      { en: "handbag", de: "Handtasche", ipa: "/ˈhænˌbæɡ/", e: "👜", s: "My mum keeps her keys in her ___." },
+      { en: "camera", de: "Kamera, Fotoapparat", ipa: "/ˈkæmrə/", e: "📷", s: "I took lots of photos with my new ___." },
+      { en: "credit card", de: "Kreditkarte", ipa: "/ˈkredɪt kɑːd/", e: "💳", s: "Can I pay with my ___, please?" },
+      { en: "jewellery", de: "Schmuck", ipa: "/ˈdʒuːəlri/", e: "💍", s: "Rings and earrings are ___.", alt: ["jewelry"], note: "(no pl) keine Mehrzahl" },
+      { en: "watch", de: "Uhr", ipa: "/wɒtʃ/", e: "⌚", s: "I don't know the time. I forgot my ___ at home." },
+      { en: "business", de: "Geschäft, Handel", ipa: "/ˈbɪznəs/", e: "🏪", s: "My uncle has a small ___. He sells bikes." },
+      { en: "What is their business?", de: "Was ist ihr Geschäft?", ipa: "/ˌwɒt‿ɪz ðeə ˈbɪznəs/", e: "❓", s: "They sell something at the market. ___", alt: ["what's their business"] },
+      { en: "crowd", de: "Menschenmenge", ipa: "/kraʊd/", e: "👥", s: "There was a big ___ in front of the stage." },
+      { en: "sign", de: "Zeichen, Schild", ipa: "/saɪn/", e: "🪧", s: "The ___ on the door said 'Closed'." },
+      { en: "the sign says", de: "auf dem Schild steht", ipa: "/ðə ˈsaɪn ˌsez/", e: "📋", s: "Look, ___ 'No dogs in the shop'." },
+      { en: "profit", de: "Gewinn", ipa: "/ˈprɒfɪt/", e: "📈", s: "We sold cakes and made a ___ of 50 pounds." },
+      { en: "animal shelter", de: "Tierheim", ipa: "/ˈænɪml ˌʃeltə/", e: "🐶", s: "We got our cat from the ___." },
+      { en: "nearby", de: "in der Nähe (gelegen)", ipa: "/ˌnɪəˈbaɪ/", e: "📍", s: "Is there a bus stop ___?" },
+      { en: "notice", de: "Plakat", ipa: "/ˈnəʊtɪs/", e: "📰", s: "There is a ___ about the school party on the wall." },
+      { en: "warn", de: "warnen", ipa: "/wɔːn/", e: "📢", s: "I want to ___ you: the ice is very thin." },
+      { en: "yet", de: "bis jetzt", ipa: "/jet/", e: "⏱️", s: "I haven't finished my homework ___." },
+      { en: "watch out", de: "aufpassen; sich in Acht nehmen", ipa: "/ˌwɒtʃ‿ˈaʊt/", e: "👀", s: "You must ___ when you cross the road." },
+      { en: "believe in", de: "glauben (an)", ipa: "/bɪˈliːv‿ɪn/", e: "🙏", s: "Do you ___ ghosts?", alt: ["believe"] },
+      { en: "No way!", de: "Auf keinen Fall!", ipa: "/ˌnəʊ ˈweɪ/", e: "🙅", s: "Can I have your new phone? – ___" }
+    ]
   }
 };
