@@ -72,3 +72,5 @@ bdi{unicode-bidi:isolate}
 .bi.fa .fa-only[dir=rtl]{display:block}
 .bi.fa .de-only{display:none}
 .qbox .langbtn.small{margin:-4px 0 10px auto;font-size:.85rem;padding:4px 10px}
+a.card.subject{display:flex;gap:14px;align-items:center;padding:20px}
+.subject .ico{font-size:2.2rem}
