@@ -4,9 +4,12 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
-const norm = s => String(s).toLowerCase().replace(/[’‘`´]/g, "'").replace(/\(.*?\)/g, "").replace(/[.!?,]/g, "").replace(/\s+/g, " ").trim();
+// Sprache: Englisch (Standard) oder z. B. Französisch über window.SPRACHE
+const SP = Object.assign({ code: "en", kurz: "EN", name: "Englisch", adj: "englische", voice: "en-GB", akzente: "" }, window.SPRACHE || {});
+const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe").replace(/æ/g, "ae");
+const norm = s => String(s).toLowerCase().replace(/[’‘`´]/g, "'").replace(/\(.*?\)/g, "").replace(/[.!?,;:«»]/g, "").replace(/\s+/g, " ").trim();
 
-const id = new URLSearchParams(location.search).get("liste") || "a7-p206";
+const id = new URLSearchParams(location.search).get("liste") || Object.keys(LISTEN)[0];
 const L = LISTEN[id]; if (!L) { location.href = "index.html"; return; }
 const W = L.woerter.map((w, i) => ({ ...w, i }));
 const PART = 8, NP = Math.ceil(W.length / PART);
@@ -21,10 +24,10 @@ const medals = () => new Set(store(medalKey) || []);
 const selWords = () => sel.slice().sort((a, b) => a - b).flatMap(partWords);
 const selText = () => sel.length === NP ? "alle " + W.length + " Wörter" : "Wörter " + sel.slice().sort((a, b) => a - b).map(partLabel).join(", ");
 
-// Vorlesen (englische Stimme des Geräts)
+// Vorlesen (Stimme des Geräts in der jeweiligen Sprache)
 function speak(t) {
-  try { const u = new SpeechSynthesisUtterance(t.replace(/\(.*?\)/g, "")); u.lang = "en-GB"; u.rate = .85;
-    const v = speechSynthesis.getVoices().find(v => /^en[-_]GB/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/i.test(v.lang)); if (v) u.voice = v;
+  try { const u = new SpeechSynthesisUtterance(t.replace(/\(.*?\)/g, "")); u.lang = SP.voice; u.rate = .85;
+    const vs = speechSynthesis.getVoices(), v = vs.find(v => v.lang.replace("_", "-").toLowerCase() === SP.voice.toLowerCase()) || vs.find(v => v.lang.toLowerCase().startsWith(SP.code)); if (v) u.voice = v;
     speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
 }
 const spk = t => `<button class="spk" type="button" aria-label="Vorlesen" data-say="${esc(t)}">🔊</button>`;
@@ -42,7 +45,7 @@ function home() {
   document.title = L.titel + " · Vokabeltrainer";
   const st = stars(), md = medals(), words = selWords(), first = Math.min(...sel);
   view.innerHTML = `
-    <a class="back" href="index.html">← Englisch</a>
+    <a class="back" href="index.html">← ${SP.name}</a>
     <h1>${esc(L.titel)}</h1>
     <div class="hero">
       <div class="hk">${sel.length === 1 ? "Teil " + (first + 1) + " von " + NP : sel.length === NP ? "Alle Teile" : sel.length + " Teile gewählt"}</div>
@@ -79,7 +82,7 @@ function cards(words, title) {
     if (k >= deck.length) return done();
     const w = deck[k], front = dir === "en" ? w.en : w.de, back = dir === "en" ? w.de : w.en, starred = stars().has(w.i);
     view.innerHTML = header(title, esc(L.titel) + " · " + selText(), (k + 1) + " / " + deck.length) + bar(k, deck.length) + `
-      <div class="toolbar"><div class="seg"><button data-d="en" class="${dir === "en" ? "on" : ""}" type="button">EN → DE</button><button data-d="de" class="${dir === "de" ? "on" : ""}" type="button">DE → EN</button></div>
+      <div class="toolbar"><div class="seg"><button data-d="en" class="${dir === "en" ? "on" : ""}" type="button">${SP.kurz} → DE</button><button data-d="de" class="${dir === "de" ? "on" : ""}" type="button">DE → ${SP.kurz}</button></div>
       <button class="starbtn ${starred ? "on" : ""}" type="button">${starred ? "★" : "☆"} Nochmal üben</button></div>
       <div class="flip" tabindex="0"><div class="fi">
         <div class="face front">${spk(w.en)}<div class="emo1">${w.e}</div><div class="word">${esc(front)}</div>${w.note ? `<div class="note">${esc(w.note)}</div>` : ""}<div class="turn">↻ Tippen zum Umdrehen</div></div>
@@ -110,7 +113,7 @@ function quiz(words) {
     if (k >= N) return end();
     const w = qs[k], en2de = Math.random() < .5, pool = shuffle(W.filter(x => x.i !== w.i && x.de !== w.de && x.en !== w.en)).slice(0, 3), opts = shuffle([w, ...pool]);
     view.innerHTML = header("Quiz", esc(L.titel) + " · " + selText(), (k + 1) + " / " + N) + bar(k, N) + `
-      <div class="card qcard"><div class="qk">${en2de ? "Was heißt das auf Deutsch?" : "Was heißt das auf Englisch?"}</div>
+      <div class="card qcard"><div class="qk">${en2de ? "Was heißt das auf Deutsch?" : "Was heißt das auf " + SP.name + "?"}</div>
       <div class="qw">${en2de ? spk(w.en) : ""}${esc(en2de ? w.en : w.de)}</div></div>
       <div class="opts">${opts.map(o => `<button class="opt2" type="button" data-i="${o.i}">${esc(en2de ? o.de : o.en)}</button>`).join("")}</div><div class="fb2"></div>`;
     wireBack();
@@ -159,22 +162,24 @@ function gap(words) {
   show(); window.scrollTo(0, 0);
 }
 
-// ---------- Test (Englisch schreiben) ----------
+// ---------- Test (Fremdsprache schreiben) ----------
 function test(words) {
   const qs = shuffle(words), N = qs.length;
   view.innerHTML = header("Test", esc(L.titel) + " · " + selText(), N + " Wörter") + `
-    <p class="sub">Schreibe das englische Wort. Groß- und Kleinschreibung ist egal. Ob du richtig liegst, siehst du erst, wenn du auf „Test auswerten“ drückst.</p>
-    ${qs.map((w, k) => `<div class="card task trow"><div class="q">${k + 1}) ${esc(w.de)} <span class="emo2">${w.e}</span></div><input autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="auf Englisch"><div class="fb"></div></div>`).join("")}
+    <p class="sub">Schreibe das ${SP.adj} Wort. Groß- und Kleinschreibung ist egal.${SP.akzente ? " Für Buchstaben mit Akzent kannst du die Knöpfe unter dem Feld benutzen." : ""} Ob du richtig liegst, siehst du erst, wenn du auf „Test auswerten“ drückst.</p>
+    ${qs.map((w, k) => `<div class="card task trow"><div class="q">${k + 1}) ${esc(w.de)} <span class="emo2">${w.e}</span></div><input autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="auf ${SP.name}">${SP.akzente ? `<div class="akz">${[...SP.akzente].map(c => `<button type="button" class="ak">${c}</button>`).join("")}</div>` : ""}<div class="fb"></div></div>`).join("")}
     <div class="btnrow"><button id="eval" type="button">Test auswerten</button></div><div class="card result" id="tres" hidden></div>`;
   wireBack();
   const rows = [...view.querySelectorAll(".trow")], btn = view.querySelector("#eval");
+  view.querySelectorAll(".ak").forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => { const inp = b.closest(".trow").querySelector("input"); if (inp.readOnly) return;
+    const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? a; inp.value = inp.value.slice(0, a) + b.textContent + inp.value.slice(z); inp.focus(); inp.setSelectionRange(a + 1, a + 1); }; });
   btn.onclick = () => {
     const empty = rows.filter(r => !r.querySelector("input").value.trim()).length;
     if (empty && !btn.dataset.w) { btn.dataset.w = 1; btn.textContent = empty + " Wort/Wörter noch leer. Trotzdem auswerten?"; return; }
     let ok = 0; const wrongParts = new Set();
-    rows.forEach((r, k) => { const w = qs[k], inp = r.querySelector("input"), v = norm(inp.value), good = [w.en, ...(w.alt || [])].map(norm).includes(v); inp.readOnly = true;
+    rows.forEach((r, k) => { const w = qs[k], inp = r.querySelector("input"), v = norm(inp.value), sol = [w.en, ...(w.alt || [])].map(norm), exact = sol.includes(v), good = exact || (SP.akzente && sol.map(plain).includes(plain(v))); inp.readOnly = true;
       const fb = r.querySelector(".fb");
-      if (good) { ok++; fb.className = "fb ok"; fb.textContent = "Richtig"; r.classList.add("done"); }
+      if (good) { ok++; fb.className = "fb ok"; fb.innerHTML = exact ? "Richtig" : "Richtig. Achte auf die Akzente: <strong>" + esc(w.en) + "</strong>"; r.classList.add("done"); }
       else { wrongParts.add(Math.floor(w.i / PART)); setStar(w.i, true); fb.className = "fb bad"; fb.innerHTML = "Richtig ist: <strong>" + esc(w.en) + "</strong> " + spk(w.en); } });
     // Orden: ein Teil ist geschafft, wenn alle seine Wörter im Test vorkamen und richtig waren
     const md = medals(), newM = []; sel.forEach(p => { if (!wrongParts.has(p) && !md.has(p)) { md.add(p); newM.push(p); } }); store(medalKey, [...md]);

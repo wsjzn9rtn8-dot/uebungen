@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Französisch</title>
+<link rel="stylesheet" href="../style.css?v=202612041130">
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Alle Fächer</a>
+<h1>Französisch</h1>
+<p class="sub">Vokabeltrainer: Karteikarten, Quiz, Lückensätze und am Ende ein Test.</p>
+<div id="lists"></div>
+</main>
+<script src="js/listen.js?v=202612041130"></script>
+<script>
+const box = document.getElementById("lists");
+Object.entries(LISTEN).forEach(([id, L]) => {
+  const a = document.createElement("a"); a.className = "card subject"; a.href = "trainer.html?liste=" + id;
+  a.innerHTML = `<span class="ico">${L.woerter.slice(0, 3).map(w => w.e).join("")}</span><span><strong>${L.titel}</strong><br><span class="tag">${L.info} · ${L.woerter.length} Wörter</span></span>`;
+  box.appendChild(a);
+});
+</script>
+</body>
+</html>
